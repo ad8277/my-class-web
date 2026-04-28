@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>《漁夫和金魚》互動式大意圖例</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* 控制答案展開與收合的滑順動畫 */
+    .reveal-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.4s ease-out;
+    }
+    .reveal-content.open {
+      grid-template-rows: 1fr;
+    }
+    .reveal-inner {
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 font-sans">
+  <div class="max-w-3xl mx-auto">
+    
+    <!-- 標題區塊 -->
+    <div class="text-center mb-12">
+      <h1 class="text-3xl font-bold text-slate-800 mb-4 tracking-wider">
+        《漁夫和金魚》故事大意
+      </h1>
+      <p class="text-slate-600 mb-2 font-medium">
+        👉 先自己試著說出每段的段落大意，再點擊各個段落卡片，看看故事發生了什麼事！
+      </p>
+    </div>
+
+    <!-- 時間軸容器 -->
+    <div class="relative">
+      <!-- 左側垂直引導線 (大螢幕顯示) -->
+      <div class="absolute left-8 top-8 bottom-8 w-1 bg-slate-200 rounded-full hidden sm:block"></div>
+
+      <!-- 段落內容區 (由 JavaScript 動態生成) -->
+      <div class="space-y-8" id="steps-container"></div>
+
+      <!-- 最終回到原點的圖示 -->
+      <div class="relative flex flex-col sm:flex-row items-center justify-center mt-12 pt-8 border-t-2 border-dashed border-slate-300 group">
+        <div class="flex items-center space-x-4 bg-slate-100 px-6 py-4 rounded-xl shadow-inner text-slate-500">
+          <i data-lucide="rotate-ccw" class="animate-[spin_4s_linear_infinite]"></i>
+          <span class="font-medium">一切歸零，回到最初的小木屋</span>
+          <i data-lucide="home" class="text-emerald-700 opacity-70"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 故事資料設定
+    const storySteps = [
+      {
+        id: '第一段',
+        title: '平靜的開始',
+        desc: '老夫婦住在大海旁的小木屋。',
+        icon: 'home',
+        iconColor: 'text-emerald-600',
+        bgColor: 'bg-emerald-100',
+        borderColor: 'border-emerald-200',
+        lightBg: 'bg-emerald-50'
+      },
+      {
+        id: '第二段',
+        title: '初次的貪念',
+        desc: '老公公抓到金魚，金魚讓他許願，但老公公拒絕，然而老婆婆卻要他去向金魚討一個木盆。',
+        icon: 'fish',
+        iconColor: 'text-amber-500',
+        bgColor: 'bg-amber-100',
+        borderColor: 'border-amber-200',
+        lightBg: 'bg-amber-50'
+      },
+      {
+        id: '第三段',
+        title: '得寸進尺',
+        desc: '老公公要到了木盆，但老婆婆又要他去向金魚求一間大木屋。',
+        icon: 'building',
+        iconColor: 'text-orange-500',
+        bgColor: 'bg-orange-100',
+        borderColor: 'border-orange-200',
+        lightBg: 'bg-orange-50'
+      },
+      {
+        id: '第四段',
+        title: '貪得無厭',
+        desc: '老公公要到了大木屋，老婆婆依然不滿意，貪心地想要一座大城堡。',
+        icon: 'castle',
+        iconColor: 'text-red-500',
+        bgColor: 'bg-red-100',
+        borderColor: 'border-red-200',
+        lightBg: 'bg-red-50'
+      },
+      {
+        id: '第五段',
+        title: '想當女王',
+        desc: '老公公要到了大城堡，老婆婆覺得城堡生活太無聊，想要換成當女王。',
+        icon: 'crown',
+        iconColor: 'text-purple-600',
+        bgColor: 'bg-purple-100',
+        borderColor: 'border-purple-200',
+        lightBg: 'bg-purple-50'
+      },
+      {
+        id: '第六段',
+        title: '失去一切',
+        desc: '金魚收回所有東西，一切又變回原來那間破小的木屋。',
+        icon: 'undo-2',
+        iconColor: 'text-slate-600',
+        bgColor: 'bg-slate-200',
+        borderColor: 'border-slate-300',
+        lightBg: 'bg-slate-100'
+      }
+    ];
+
+    const container = document.getElementById('steps-container');
+
+    // 動態生成 HTML 結構
+    storySteps.forEach((step, index) => {
+      const stepHTML = `
+        <div class="relative flex flex-col sm:flex-row items-start sm:items-center group">
+          
+          <!-- 左側圓形 Icon -->
+          <div class="z-10 flex-shrink-0 w-16 h-16 rounded-full flex items-center justify-center border-4 border-white shadow-md transition-transform duration-300 group-hover:scale-110 ${step.bgColor} ${step.iconColor}">
+            <i data-lucide="${step.icon}"></i>
+          </div>
+
+          <!-- 可點擊的內容卡片 -->
+          <div class="mt-4 sm:mt-0 sm:ml-8 flex-1 cursor-pointer" onclick="toggleAnswer(${index})">
+            <div class="p-6 bg-white rounded-2xl shadow-sm border ${step.borderColor} hover:shadow-md transition-all duration-300 relative overflow-hidden group-hover:border-opacity-100 border-opacity-60">
+              <!-- 背景裝飾 -->
+              <div class="absolute top-0 right-0 w-32 h-32 -mr-16 -mt-16 rounded-full opacity-20 transition-opacity duration-300 group-hover:opacity-40 ${step.bgColor}"></div>
+              
+              <div class="relative z-10">
+                <!-- 標題列 -->
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-3">
+                    <span class="text-sm font-bold px-3 py-1 rounded-full ${step.bgColor} ${step.iconColor}">
+                      ${step.id}
+                    </span>
+                    <span class="text-lg font-bold text-slate-700">
+                      ${step.title}
+                    </span>
+                  </div>
+                  <!-- 互動提示文字與箭頭 -->
+                  <div class="text-slate-400 flex items-center text-sm font-bold transition-colors group-hover:text-slate-600" id="hint-${index}">
+                    <span class="mr-1">點擊看大意</span>
+                    <i data-lucide="chevron-down" class="w-5 h-5 transition-transform duration-400" id="chevron-${index}"></i>
+                  </div>
+                </div>
+                
+                <!-- 隱藏的解答區 (展開前高度為 0) -->
+                <div class="reveal-content" id="answer-${index}">
+                  <div class="reveal-inner">
+                    <div class="mt-4 p-4 rounded-xl ${step.lightBg} border ${step.borderColor} border-opacity-50 text-slate-700 leading-relaxed text-base font-medium shadow-inner">
+                      ${step.desc}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 手機版專屬的向下箭頭連接線 -->
+          ${index < storySteps.length - 1 ? `
+            <div class="w-full flex justify-center mt-4 sm:hidden text-slate-300">
+              <i data-lucide="arrow-down"></i>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      container.insertAdjacentHTML('beforeend', stepHTML);
+    });
+
+    // 啟動 Lucide 圖標庫
+    lucide.createIcons();
+
+    // 點擊展開/收合功能邏輯
+    window.toggleAnswer = function(index) {
+      const answerBox = document.getElementById(`answer-${index}`);
+      const hintText = document.getElementById(`hint-${index}`).querySelector('span');
+      const chevron = document.getElementById(`chevron-${index}`);
+      
+      if (answerBox.classList.contains('open')) {
+        // 收合
+        answerBox.classList.remove('open');
+        hintText.innerText = '點擊看大意';
+        chevron.style.transform = 'rotate(0deg)';
+      } else {
+        // 展開
+        answerBox.classList.add('open');
+        hintText.innerText = '收起答案';
+        chevron.style.transform = 'rotate(180deg)';
+      }
+    };
+  </script>
+</body>
+</html>
